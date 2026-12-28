@@ -14,8 +14,8 @@ jobs:
           sed -i '/unsigned int delta = now - lastTicks;/,/usleep((frameTime - delta) \* 1000);/c\unsigned int target = initialTicks + virtualFrameCount * 1000 / fps;\nif (target > now) usleep((target - now) * 1000);' app/jni/common/emulator.cpp
           sed -i 's/buildTypes {/&\nrelease { signingConfig signingConfigs.debug }/' app/build.gradle
           sed -i 's|reposition(w - marginX, h - marginY, prefs);|int inset = Math.min(w, h) / 10;\nreposition(w - marginX - inset, h - marginY - inset, prefs);\ndpad.move(dpad.getX() + inset, dpad.getY());|' $D/input/VirtualKeypad.java
-          sed -i 's|dpad.move(dpad.getX() + inset, dpad.getY());|&\nif (h > w) selectStart.move(selectStart.getX(), dpad.getY() - 2 * selectStart.getHeight());|' $D/input/VirtualKeypad.java
-          sed -i '/if (keyCode == KeyEvent.KEYCODE_BACK) {/,/return true;/c\if (keyCode == KeyEvent.KEYCODE_BACK) {\nsetActionBarVisibility(true);\nhideActionBarTimer.post(() -> openOptionsMenu());\nreturn true;' $D/EmulatorActivity.java
+          sed -i 's|dpad.move(dpad.getX() + inset, dpad.getY());|&\nselectStart.move(selectStart.getX(), selectStart.getHeight());|' $D/input/VirtualKeypad.java
+          sed -i '/if (keyCode == KeyEvent.KEYCODE_BACK) {/,/return true;/c\if (keyCode == KeyEvent.KEYCODE_BACK) {\nandroid.widget.PopupMenu p = new android.widget.PopupMenu(this, emulatorView);\nonCreateOptionsMenu(p.getMenu());\nonPrepareOptionsMenu(p.getMenu());\np.setOnMenuItemClickListener(this::onOptionsItemSelected);\np.show();\nreturn true;' $D/EmulatorActivity.java
           grep -q 'getBitmap().getWidth() \* 4f' $D/input/VirtualKeypad.java
           grep -q 'unsigned int target' app/jni/common/emulator.cpp
       - uses: actions/setup-java@v4
