@@ -9,6 +9,8 @@ jobs:
       - run: |
           sed -i -e '/InetAddressUtils;/d' -e 's/InetAddressUtils.isIPv4Address(ip)/ip.matches("[0-9]{1,3}([.][0-9]{1,3}){3}")/' app/src/main/java/com/androidemu/nes/EmulatorActivity.java
       - run: |
+          sed -i 's|context.getResources().getDrawable(R.drawable.dpad).getIntrinsicWidth()|((BitmapDrawable) context.getResources().getDrawable(R.drawable.dpad)).getBitmap().getWidth()|' app/src/main/java/com/androidemu/nes/input/VirtualKeypad.java
+      - run: |
           D=app/src/main/java/com/androidemu/nes
           sed -i -e 's|float controlScale = getControlScale(prefs);|float controlScale = getControlScale(prefs) * Math.min(view.getWidth(), view.getHeight()) / (context.getResources().getDrawable(R.drawable.dpad).getIntrinsicWidth() * 4f);|' -e 's/private int keyStates;/&\npublic int lastKeys;/' -e 's/keyStates = newStates;/&\nif (newStates != 0) lastKeys = newStates;/' $D/input/VirtualKeypad.java
           sed -i 's/Integer\.toHexString(vkeypad\.getKeyStates())/Integer.toHexString(vkeypad.lastKeys)/' $D/EmulatorActivity.java
