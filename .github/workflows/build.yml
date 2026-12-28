@@ -8,6 +8,10 @@ jobs:
       - run: unzip -o nesoid-android14.zip && rm .github/workflows/build.yml.bak 2>/dev/null || true
       - run: |
           sed -i -e '/InetAddressUtils;/d' -e 's/InetAddressUtils.isIPv4Address(ip)/ip.matches("[0-9]{1,3}([.][0-9]{1,3}){3}")/' app/src/main/java/com/androidemu/nes/EmulatorActivity.java
+      - run: |
+          F=app/src/main/java/com/androidemu/nes/EmulatorActivity.java
+          sed -i -e 's/public boolean onTouch(View v, MotionEvent event) {/private int touches;\n&\ntouches++;/' $F
+          sed -i -e 's/vkeypad\.draw(canvas);/{ vkeypad.draw(canvas); android.graphics.Paint p = new android.graphics.Paint(); p.setColor(-1); p.setTextSize(16); canvas.drawText("touches=" + touches + " keys=" + Integer.toHexString(vkeypad.getKeyStates()), 10, canvas.getHeight() \/ 2, p); }/' $F
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
