@@ -9,6 +9,10 @@ jobs:
       - run: |
           sed -i -e '/InetAddressUtils;/d' -e 's/InetAddressUtils.isIPv4Address(ip)/ip.matches("[0-9]{1,3}([.][0-9]{1,3}){3}")/' app/src/main/java/com/androidemu/nes/EmulatorActivity.java
       - run: |
+          D=app/src/main/java/com/androidemu/nes
+          sed -i -e 's|float controlScale = getControlScale(prefs);|float controlScale = getControlScale(prefs) * Math.min(view.getWidth(), view.getHeight()) / (context.getResources().getDrawable(R.drawable.dpad).getIntrinsicWidth() * 4f);|' -e 's/private int keyStates;/&\npublic int lastKeys;/' -e 's/keyStates = newStates;/&\nif (newStates != 0) lastKeys = newStates;/' $D/input/VirtualKeypad.java
+          sed -i 's/Integer\.toHexString(vkeypad\.getKeyStates())/Integer.toHexString(vkeypad.lastKeys)/' $D/EmulatorActivity.java
+      - run: |
           F=app/src/main/java/com/androidemu/nes/EmulatorActivity.java
           sed -i -e 's/public boolean onTouch(View v, MotionEvent event) {/private int touches;\n&\ntouches++;/' $F
           sed -i -e 's/vkeypad\.draw(canvas);/{ vkeypad.draw(canvas); android.graphics.Paint p = new android.graphics.Paint(); p.setColor(-1); p.setTextSize(16); canvas.drawText("touches=" + touches + " keys=" + Integer.toHexString(vkeypad.getKeyStates()), 10, canvas.getHeight() \/ 2, p); }/' $F
